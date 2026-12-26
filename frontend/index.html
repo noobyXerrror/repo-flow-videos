@@ -2,4 +2,16 @@
 <html lang="en"><head><meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Repo Flow Videos</title></head>
-<body><div id="root"></div><script type="module" src="/src/main.jsx"></script></body></html>
+<body style="margin:0;background:#07090f;color:#eef1ff;font-family:system-ui,sans-serif">
+<div id="root"><div style="max-width:1100px;margin:0 auto;padding:32px 18px">
+<h1 style="font-size:42px;margin:0">Repo Flow Videos</h1>
+<p style="color:#9aa3c7">Loading the flow player…</p></div></div>
+<script>
+window.addEventListener('error', function (e) {
+  var r = document.getElementById('root');
+  if (r && r.textContent.indexOf('Loading the flow player') !== -1) {
+    r.innerHTML = '<div style="max-width:1100px;margin:0 auto;padding:32px 18px"><h1>Repo Flow Videos</h1><p style="color:#ffb4ab">Something failed to load: ' + (e.message || 'script error') + '</p><p style="color:#9aa3c7">Please refresh, or try another browser.</p></div>';
+  }
+});
+</script>
+<script type="module" src="/src/main.jsx"></script></body></html>

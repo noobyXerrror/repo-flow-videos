@@ -3,13 +3,19 @@ import { useEffect, useRef, useState } from "react";
 const API = import.meta.env.VITE_API_URL || "http://localhost:8080";
 
 // Stable per-browser user id for the backend's per-user daily quota.
+let cachedUserId = null;
 function getUserId() {
-  let id = localStorage.getItem("repoflow-user-id");
-  if (!id) {
-    id = "user-" + Math.random().toString(36).slice(2, 10);
-    localStorage.setItem("repoflow-user-id", id);
+  if (cachedUserId) return cachedUserId;
+  try {
+    cachedUserId = localStorage.getItem("repoflow-user-id");
+    if (!cachedUserId) {
+      cachedUserId = "user-" + Math.random().toString(36).slice(2, 10);
+      localStorage.setItem("repoflow-user-id", cachedUserId);
+    }
+  } catch {
+    cachedUserId = "user-" + Math.random().toString(36).slice(2, 10);
   }
-  return id;
+  return cachedUserId;
 }
 
 export default function App() {
