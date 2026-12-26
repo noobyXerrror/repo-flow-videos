@@ -142,12 +142,15 @@ func enrichFlow(flow *Flow, files []string, facts *SourceFacts) {
 		})
 	}
 	// WebSocket hub if present in paths.
+	_, hasWSMod := mods["websocket"]
+	if !hasWSMod {
 	for _, f := range files {
 		lf := strings.ToLower(f)
 		if strings.Contains(lf, "websocket") || strings.Contains(lf, "/ws/") || strings.Contains(lf, "hub.go") {
 			nodes = append(nodes, Node{ID: "ws", Label: "WebSocket Hub", Kind: "realtime", Files: []string{f}})
 			break
 		}
+	}
 	}
 	add("db")
 	add("cache")
@@ -222,7 +225,7 @@ func enrichFlow(flow *Flow, files []string, facts *SourceFacts) {
 	if _, ok := keep["auth"]; ok {
 		flow.Steps = append(flow.Steps, Step{NodeID: "auth", Title: "Auth check", Narration: "Auth verifies the user's token before any business logic runs."})
 	}
-	for _, name := range names {
+	for _, name := range []string{main} {
 		narration := titleCase(name) + " Service owns this part of the product"
 		if routes := routesByMod[name]; len(routes) > 0 {
 			narration += " — " + itoa(len(routes)) + " routes, e.g. " + routes[0].Method + " " + routes[0].Path

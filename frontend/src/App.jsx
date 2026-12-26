@@ -95,7 +95,7 @@ function payloadFor(node, step) {
   if (!node) return "{}";
   const k = (node.kind || "").toLowerCase();
   if (k.includes("client") || k.includes("actor")) return '{ tap: "action", screen: "home" }';
-  if (k.includes("gateway")) return "POST /api/…  { … }";
+  if (k.includes("gateway")) return step?.title && /^(GET|POST|PUT|DELETE|PATCH) /.test(step.title) ? step.title : "API request { … }";
   if (k.includes("security")) return "JWT ✓  userId: 42";
   if (k.includes("queue")) return '{ event: "…", offset: 1042 }';
   if (k.includes("database")) return "INSERT … RETURNING id";
@@ -150,6 +150,7 @@ export default function App() {
   const [showFailure, setShowFailure] = useState(false);
   const [doubt, setDoubt] = useState("");
   const [doubtAnswer, setDoubtAnswer] = useState("");
+  const [journeyName, setJourneyName] = useState("");
   const pollTimer = useRef(null);
   const playerRef = useRef(null);
 
@@ -350,7 +351,21 @@ export default function App() {
           {facts?.journeys?.length > 0 && (
             <div className="journeyPicker">
               {facts.journeys.slice(0,8).map(j => (
-                <button key={j.name} className="ghost journeyBtn" onClick={() => { setStep(0); setPlaying(true); }}>
+                <button key={j.name} className={"ghost journeyBtn" + (journeyName===j.name ? " selBtn" : "")} onClick={() => {
+                  setJourneyName(j.name);
+                  const mod = j.name.replace(/ journey$/i,"").toLowerCase();
+                  const nodeFor = (t) => {
+                    const lt = t.toLowerCase();
+                    if (lt.includes("user opens") || lt.includes("ui updates")) return "user";
+                    if (lt.includes("app calls")) return "api";
+                    if (lt.includes("postgresql") || lt.includes("database")) return "db";
+                    if (lt.includes("redis") || lt.includes("cache")) return "cache";
+                    if (lt.includes("websocket")) return flow.nodes.find(n=>n.id==="ws") ? "ws" : "mod-"+mod;
+                    return "mod-"+mod;
+                  };
+                  const jsteps = j.steps.map(st => ({ nodeId: nodeFor(st.title), title: st.title, narration: st.title + (st.evidence && st.evidence!=="frontend" ? " — evidence: " + st.evidence : "") + (st.confidence==="exact" ? " (exact from source)" : "") }));
+                  setFlow({ ...flow, steps: jsteps }); setStep(0); setPlaying(true);
+                }}>
                   ▶ {j.name}
                 </button>
               ))}
