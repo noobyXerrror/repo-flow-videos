@@ -63,3 +63,31 @@ h1 { font-size: clamp(34px, 6vw, 58px); line-height: 1.08; margin: 0 0 18px; let
 .conf.inferred { background: #3a2f10; color: #ffd479; }
 .routes { line-height: 1.8; padding-left: 20px; }
 footer { color: #5d6785; margin-top: 34px; font-size: 14px; }
+.stageWrap { display: flex; gap: 16px; align-items: stretch; }
+.stageViewport { flex: 1; overflow-x: auto; overflow-y: hidden; }
+.stage { transition: transform .8s cubic-bezier(.22,1,.36,1); }
+.phoneMock { flex: 0 0 150px; border: 2px solid #26325a; border-radius: 26px; padding: 16px 12px; background: #05070d; display: grid; gap: 8px; align-content: start; text-align: center; }
+.phoneNotch { width: 56px; height: 6px; border-radius: 99px; background: #26325a; margin: 0 auto 4px; }
+.phoneMock p { margin: 0; color: #dbe2f7; }
+.phoneMock small { color: #8b94b3; line-height: 1.4; }
+.phoneBar { height: 6px; border-radius: 99px; background: #1d2745; overflow: hidden; }
+.phoneBar span { display: block; height: 100%; background: #22d3ee; transition: width .6s; }
+@media (max-width: 640px) { .phoneMock { display: none; } }
+.mini { margin-top: 6px; color: #9fd8e8; font-size: 12px; }
+.mini small { text-transform: none; letter-spacing: 0; color: #9fd8e8; }
+.queueMini { display: flex; gap: 4px; }
+.queueMini span { padding: 2px 5px; border: 1px solid #26325a; border-radius: 6px; font-size: 11px; }
+.queueMini span.hot { border-color: #22d3ee; color: #22d3ee; box-shadow: 0 0 10px rgba(34,211,238,.5); }
+.dbCyl { display: block; width: 34px; height: 22px; margin: 0 auto 4px; border: 2px solid #22d3ee; border-radius: 50% / 30%; }
+.payloadRow { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 6px 0 4px; }
+.payloadLabel { color: #8b94b3; font-size: 13px; text-transform: uppercase; letter-spacing: 2px; }
+.payload { background: #07202b; border: 1px solid #22d3ee; color: #a5f3fc; padding: 8px 14px; border-radius: 10px; animation: morph .5s ease; }
+@keyframes morph { from { transform: translateY(6px) scale(.96); opacity: 0; } to { transform: none; opacity: 1; } }
+.latency { color: #ffd479; font-size: 13px; }
+.failureBranch { border: 1px solid #7f1d1d; background: #2a0d12; border-radius: 14px; padding: 14px 16px; margin: 12px 0; }
+.failureBranch p { color: #fecaca; line-height: 1.6; margin: 6px 0 0; }
+.endCard { display: grid; gap: 6px; text-align: center; padding: 22px; margin-top: 16px; border-radius: 16px; background: radial-gradient(500px 160px at 50% 0%, #123524, #070b16); border: 1px solid #2fbf71; }
+.endCard span { color: #a7b0c9; }
+.askDoubt { margin-top: 18px; display: grid; gap: 10px; }
+.doubtInput { flex: 1; }
+.doubtAnswer { white-space: pre-wrap; background: #0b0f1c; border: 1px solid #26325a; border-radius: 12px; padding: 14px; color: #dbe2f7; line-height: 1.6; font-family: inherit; margin: 0; }

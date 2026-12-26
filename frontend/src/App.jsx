@@ -91,6 +91,42 @@ async function zipFileNames(file) {
   return names;
 }
 
+function payloadFor(node, step) {
+  if (!node) return "{}";
+  const k = (node.kind || "").toLowerCase();
+  if (k.includes("client") || k.includes("actor")) return '{ tap: "action", screen: "home" }';
+  if (k.includes("gateway")) return "POST /api/…  { … }";
+  if (k.includes("security")) return "JWT ✓  userId: 42";
+  if (k.includes("queue")) return '{ event: "…", offset: 1042 }';
+  if (k.includes("database")) return "INSERT … RETURNING id";
+  if (k.includes("cache")) return "GET key → HIT";
+  if (k.includes("storage")) return "PUT object · 2.4 MB";
+  return step?.title ? `{ step: "${step.title.slice(0, 28)}" }` : "{ … }";
+}
+
+function MiniVisual({ node }) {
+  const k = (node.kind || "").toLowerCase();
+  if (k.includes("database")) return <div className="mini"><span className="dbCyl" /><small>rows · index · tx</small></div>;
+  if (k.includes("queue")) return <div className="mini queueMini">{[1040,1041,1042,1043].map(o=><span key={o} className={o===1042?"hot":""}>{o}</span>)}</div>;
+  if (k.includes("cache")) return <div className="mini"><small>key → value · TTL 60s · HIT</small></div>;
+  if (k.includes("security")) return <div className="mini"><small>🔐 JWT · expiry · scopes</small></div>;
+  if (k.includes("client") || k.includes("actor")) return <div className="mini"><small>📱 tap → request</small></div>;
+  return <div className="mini"><small>⚙ handler · service · repo</small></div>;
+}
+
+function answerDoubt(q, flow) {
+  if (!flow) return "First analyse a repo, then ask — I answer from its detected facts.";
+  const text = q.toLowerCase();
+  const facts = flow.facts || {};
+  const hits = [];
+  (facts.routes || []).forEach(r => { if (text.split(/\W+/).some(w => w.length>3 && (r.path+r.method).toLowerCase().includes(w))) hits.push(`Route ${r.method} ${r.path} — ${r.file}:${r.line}`); });
+  (facts.kafkaEdges || []).forEach(e => { if (text.includes("kafka") || text.includes(e.topic.toLowerCase())) hits.push(`Kafka topic ${e.topic}: published by ${e.producers.map(p=>p.file+":"+p.line).join(", ")||"?"}, consumed by ${e.consumers.map(c=>c.file+":"+c.line).join(", ")||"no consumer found"}`); });
+  (flow.nodes || []).forEach(n => { if (text.includes(n.label.toLowerCase().split(" ")[0])) hits.push(`${n.label} (${n.kind})${n.files?.length ? " — e.g. " + n.files.slice(0,3).join(", ") : ""}`); });
+  (facts.journeys || []).forEach(j => { if (text.includes("journey") || text.includes(j.name.toLowerCase().split(" ")[0])) hits.push(`Journey ${j.name}: ${j.steps.map(s=>s.title).join(" → ")}`); });
+  if (hits.length) return hits.slice(0,4).join("\n");
+  return `From the scan of ${flow.repo}: services are ${flow.nodes.map(n=>n.label).join(", ")}. ${facts.routes?.length||0} routes, ${facts.kafkaEdges?.length||0} Kafka topics, ${facts.journeys?.length||0} journeys detected. Ask about a service, route, topic or journey by name for exact files.`;
+}
+
 export default function App() {
   const [repoUrl, setRepoUrl] = useState("");
   const [flow, setFlow] = useState(null);
@@ -110,6 +146,10 @@ export default function App() {
   const [model, setModel] = useState("gpt-4o-mini");
   const [apiKey, setApiKey] = useState("");
   const [githubToken, setGithubToken] = useState("");
+  const [cinematic, setCinematic] = useState(true);
+  const [showFailure, setShowFailure] = useState(false);
+  const [doubt, setDoubt] = useState("");
+  const [doubtAnswer, setDoubtAnswer] = useState("");
   const pollTimer = useRef(null);
   const playerRef = useRef(null);
 
@@ -309,12 +349,21 @@ export default function App() {
             </span>
           </div>
 
-          <div className="stage">
+          <div className="stageWrap">
+          <div className="phoneMock">
+            <div className="phoneNotch" />
+            <strong>{flow.repo.split("/").pop()}</strong>
+            <p>{activeIdx === 0 ? "👆 User action" : activeIdx >= flow.nodes.length - 1 ? "✅ Done — UI updated" : "⏳ Working…"}</p>
+            <small>{active?.title}</small>
+            <div className="phoneBar"><span style={{ width: `${steps.length ? ((step+1)/steps.length)*100 : 0}%` }} /></div>
+          </div>
+          <div className="stageViewport">
+          <div className="stage" style={cinematic && activeIdx > 0 ? { transform: `translateX(${-Math.max(0, activeIdx-1) * 190}px) scale(1.04)` } : undefined}>
             {flow.nodes.map((n, i) => (
               <div className="nodeWrap" key={n.id}>
                 <div className={"node" + (i === activeIdx ? " active" : "") + (i < activeIdx ? " done" : "")}>
                   <span>{n.label}</span><small>{n.kind}</small>
-                  {i === activeIdx && <span className="packet" />}
+                  {i === activeIdx && <><span className="packet" /><MiniVisual node={n} /></>}
                 </div>
                 {i + 1 < flow.nodes.length && (
                   <div className={"edge" + (i === activeIdx ? " flowing" : "")}>
@@ -324,6 +373,25 @@ export default function App() {
               </div>
             ))}
           </div>
+          </div>
+          </div>
+
+          <div className="payloadRow">
+            <span className="payloadLabel">Payload now</span>
+            <code key={step} className="payload">{payloadFor(flow.nodes[activeIdx], active)}</code>
+            <span className="latency">~{40 + ((step * 37) % 180)}ms hop</span>
+          </div>
+
+          {showFailure && (
+            <div className="failureBranch">
+              <strong>⚠ If this hop fails</strong>
+              <p>{(flow.nodes[activeIdx]?.kind || "").includes("queue")
+                ? "Event stays in the topic at its offset. Consumer retries, then dead-letter topic. Nothing is lost, offset commits only after success."
+                : (flow.nodes[activeIdx]?.kind || "").includes("database")
+                ? "Transaction rolls back, API returns 503, client retries with backoff. Cache still serves reads."
+                : "Request times out → retry with exponential backoff → circuit breaker opens → fallback response, error logged with trace id."}</p>
+            </div>
+          )}
 
           <div className="caption">
             <h2>{active?.title}</h2>
@@ -349,12 +417,28 @@ export default function App() {
             </label>
             <label><input type="checkbox" checked={stepMode} onChange={(e) => setStepMode(e.target.checked)} /> Step-by-step</label>
             <label><input type="checkbox" checked={voiceOn} onChange={(e) => setVoiceOn(e.target.checked)} /> Voice (Browser TTS)</label>
+            <label><input type="checkbox" checked={cinematic} onChange={(e) => setCinematic(e.target.checked)} /> Cinematic camera</label>
+            <label><input type="checkbox" checked={showFailure} onChange={(e) => setShowFailure(e.target.checked)} /> Failure branch</label>
             {voiceOn && voices.length > 0 && (
               <select value={voiceURI} onChange={(e) => setVoiceURI(e.target.value)}>
                 <option value="">Default voice</option>
                 {voices.map((v) => <option key={v.voiceURI} value={v.voiceURI}>{v.name} ({v.lang})</option>)}
               </select>
             )}
+          </div>
+          {step === steps.length - 1 && steps.length > 0 && (
+            <div className="endCard"><strong>🎬 Lecture complete</strong><span>{flow.repo} · {flow.nodes.length} services · {steps.length} hops. Replay, or analyse another repo.</span></div>
+          )}
+
+          <div className="askDoubt">
+            <strong>Ask a doubt</strong>
+            <div className="row">
+              <input className="repoInput doubtInput" value={doubt} onChange={(e) => setDoubt(e.target.value)}
+                placeholder="e.g. Where is Kafka used? Which route logs in?"
+                onKeyDown={(e) => e.key === "Enter" && setDoubtAnswer(answerDoubt(doubt, flow))} />
+              <button className="ghost" onClick={() => setDoubtAnswer(answerDoubt(doubt, flow))}>Ask</button>
+            </div>
+            {doubtAnswer && <pre className="doubtAnswer">{doubtAnswer}</pre>}
           </div>
         </section>
       )}
