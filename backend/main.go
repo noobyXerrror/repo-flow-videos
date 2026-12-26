@@ -20,10 +20,14 @@ import (
 // ---------- API types (this JSON is the contract with the React player) ----------
 
 type Node struct {
-	ID    string   `json:"id"`
-	Label string   `json:"label"`
-	Kind  string   `json:"kind"`
-	Files []string `json:"files"`
+	ID       string   `json:"id"`
+	Label    string   `json:"label"`
+	Kind     string   `json:"kind"`
+	Files    []string `json:"files"`
+	Col      int      `json:"col"`
+	Detail   string   `json:"detail,omitempty"`
+	Tech     []string `json:"tech,omitempty"`
+	Detected bool     `json:"detected"`
 }
 
 type Edge struct {
@@ -47,6 +51,8 @@ type Flow struct {
 	Edges     []Edge       `json:"edges"`
 	Steps     []Step       `json:"steps"`
 	Facts     *SourceFacts `json:"facts,omitempty"` // exact source facts (async jobs)
+	Frameworks []string    `json:"frameworks,omitempty"`
+	Languages  []string    `json:"languages,omitempty"`
 }
 
 type analyzeRequest struct {

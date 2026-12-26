@@ -374,7 +374,8 @@ export default function App() {
           <div className="meta">
             {flow.repo} · {flow.fileCount} files · mode: {flow.llmMode}
             <span className="chips">
-              {flow.nodes.map((n) => <span key={n.id} className="chip">{n.label}</span>)}
+              {(flow.frameworks || []).map((f) => <span key={f} className="chip topic">{f}</span>)}
+              {(flow.languages || []).map((l) => <span key={l} className="chip">{l}</span>)}
             </span>
           </div>
 
@@ -391,7 +392,8 @@ export default function App() {
             {flow.nodes.map((n, i) => (
               <div className="nodeWrap" key={n.id}>
                 <div className={"node" + (i === activeIdx ? " active" : "") + (i < activeIdx ? " done" : "")}>
-                  <span>{n.label}</span><small>{n.kind}</small>
+                  <span>{n.label}</span><small>{n.kind}{n.detected === false ? " · inferred" : ""}</small>
+                  {n.tech?.length > 0 && <small className="techLine">{n.tech.join(" · ")}</small>}
                   {i === activeIdx && <><span className="packet" /><MiniVisual node={n} /></>}
                 </div>
                 {i + 1 < flow.nodes.length && (

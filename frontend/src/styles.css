@@ -102,3 +102,4 @@ footer { color: #5d6785; margin-top: 34px; font-size: 14px; }
 .caption h2 { font-size: 28px; }
 main { max-width: 1280px; }
 .node { width: 148px; }
+.techLine { color: #22d3ee !important; text-transform: none !important; letter-spacing: 0 !important; }
