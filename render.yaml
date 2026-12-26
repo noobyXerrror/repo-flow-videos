@@ -1,0 +1,21 @@
+# Render Blueprint — Repo Flow Videos backend (Go)
+# Docs: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: repo-flow-backend
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: WORKERS
+        value: "4"
+      - key: QUEUE_SIZE
+        value: "100"
+      - key: FREE_DAILY_LIMIT
+        value: "3"
+      # Optional: server-side GitHub token (raises API limit, private repos).
+      # Set in Render dashboard, never commit the value.
+      - key: GITHUB_TOKEN
+        sync: false

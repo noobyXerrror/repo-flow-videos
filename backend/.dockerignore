@@ -1,0 +1,5 @@
+*_test.go
+*.log
+.env
+.env.*
+server
