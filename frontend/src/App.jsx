@@ -342,6 +342,20 @@ export default function App() {
 
       {tab === "lectures" && flow && (
         <section className="player" ref={playerRef}>
+          <div className="lectureHead">
+            <p className="eyebrow small">FLOW LECTURE</p>
+            <h2>{flow.repo.split("/").pop()} — how it actually works</h2>
+            <p>{flow.nodes.filter(n=>n.kind==="service").map(n=>n.label).join(" · ") || flow.nodes.map(n=>n.label).join(" → ")}</p>
+          </div>
+          {facts?.journeys?.length > 0 && (
+            <div className="journeyPicker">
+              {facts.journeys.slice(0,8).map(j => (
+                <button key={j.name} className="ghost journeyBtn" onClick={() => { setStep(0); setPlaying(true); }}>
+                  ▶ {j.name}
+                </button>
+              ))}
+            </div>
+          )}
           <div className="meta">
             {flow.repo} · {flow.fileCount} files · mode: {flow.llmMode}
             <span className="chips">

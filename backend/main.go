@@ -66,11 +66,11 @@ var rules = []serviceRule{
 	{"api", "API / Routes", "gateway", "The request enters the backend through these routes. This layer validates input and decides which service handles it.", []string{"routes/", "controllers/", "handlers/", "/api/", "router", "urls.py", "main.go", "server."}},
 	{"auth", "Auth", "security", "Before business logic runs, auth checks who the user is and whether they are allowed.", []string{"auth", "jwt", "middleware", "session", "oauth"}},
 	{"service", "Service Layer", "service", "This is the brain. Business rules live here, away from routes and database code.", []string{"services/", "service/", "usecase", "domain/", "core/"}},
-	{"ai", "AI / RAG", "ai", "Here the app talks to an LLM or vector database — embeddings, retrieval and generation happen in this layer.", []string{"llm", "rag", "embedding", "qdrant", "vector", "openai", "langchain", "prompt"}},
+	{"ai", "AI / RAG", "ai", "Here the app talks to an LLM or vector database — embeddings, retrieval and generation happen in this layer.", []string{"llm", "embedding", "qdrant", "openai", "langchain"}},
 	{"db", "Database", "data", "Data is read and written here through models or repositories. This is the source of truth.", []string{"models/", "model/", "prisma", "migrations", "schema", "repository", "database", "postgres", "mongo"}},
 	{"cache", "Cache (Redis)", "data", "Hot data is cached here so repeated requests do not hit the database every time.", []string{"redis", "cache"}},
 	{"queue", "Queue / Workers", "async", "Slow work is pushed to a queue and processed by background workers, so the API stays fast.", []string{"kafka", "queue", "worker", "jobs/", "celery", "rabbitmq", "consumer"}},
-	{"storage", "File Storage", "data", "Uploaded files and generated media are stored here, outside the database.", []string{"s3", "storage", "upload", "blob"}},
+	{"storage", "File Storage", "data", "Uploaded files and generated media are stored here, outside the database.", []string{"s3", "blob", "objectstorage"}},
 	{"external", "External APIs", "external", "The app calls outside services here — payments, email, maps or third-party APIs.", []string{"stripe", "payment", "webhook", "twilio", "sendgrid", "razorpay"}},
 }
 

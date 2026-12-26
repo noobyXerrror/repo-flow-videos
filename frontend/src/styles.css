@@ -91,3 +91,12 @@ footer { color: #5d6785; margin-top: 34px; font-size: 14px; }
 .askDoubt { margin-top: 18px; display: grid; gap: 10px; }
 .doubtInput { flex: 1; }
 .doubtAnswer { white-space: pre-wrap; background: #0b0f1c; border: 1px solid #26325a; border-radius: 12px; padding: 14px; color: #dbe2f7; line-height: 1.6; font-family: inherit; margin: 0; }
+.lectureHead h2 { font-size: clamp(26px,4vw,38px); margin: 4px 0 8px; }
+.lectureHead p { color: #a7b0c9; margin: 0 0 14px; line-height: 1.6; }
+.eyebrow.small { font-size: 11px; margin: 0; }
+.journeyPicker { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.journeyBtn { border-color: #155e6b; }
+.journeyBtn:hover { border-color: #22d3ee; color: #22d3ee; }
+.node { width: 168px; min-height: 112px; border-radius: 20px; font-weight: 700; }
+.stage { padding: 36px 6px 26px; }
+.caption h2 { font-size: 28px; }

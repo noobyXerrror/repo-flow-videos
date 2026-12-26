@@ -162,6 +162,7 @@ func runAnalysis(ctx context.Context, j *job) (*Flow, error) {
 		return &flow, nil
 	}
 	flow := buildFlow(repo, files)
+	enrichFlow(&flow, files, facts)
 	flow.Facts = facts
 	if j.llmHeaders != nil && j.llmHeaders.Get("X-LLM-Key") != "" {
 		req := &http.Request{Header: j.llmHeaders}
