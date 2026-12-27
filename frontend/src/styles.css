@@ -137,3 +137,9 @@ main { max-width: 1280px; }
 .historyCard small { color:#8b94b3; }
 footer p { line-height:1.65; }
 .stageViewport.cinematic .colStage { scroll-behavior:smooth; }
+* { box-sizing: border-box; }
+body, #root, main { max-width: 100%; overflow-x: hidden; }
+main { width: min(1280px, 100%); margin: 0 auto; padding-left: 16px; padding-right: 16px; }
+.card, .lectureCard, .journeyCard, .scanCard, .historyCard { max-width: 100%; overflow-wrap: anywhere; word-break: break-word; }
+.colStage { max-width: 100%; }
+code, .evidence, .filePath { overflow-wrap: anywhere; word-break: break-all; }

@@ -208,7 +208,7 @@ func enrichFlow(flow *Flow, files []string, facts *SourceFacts) {
 			Confidence: "exact",
 		})
 		if _, ok := keep["db"]; ok {
-			steps = append(steps, JourneyStep{Title: "Reads/writes PostgreSQL", Evidence: "database layer", Confidence: "inferred"})
+			steps = append(steps, JourneyStep{Title: "Reads/writes the database", Evidence: "database layer", Confidence: "inferred"})
 		}
 		steps = append(steps, JourneyStep{Title: "UI updates with the result", Evidence: "frontend", Confidence: "inferred"})
 		journeys = append(journeys, Journey{Name: titleCase(name) + " journey", Steps: steps})
