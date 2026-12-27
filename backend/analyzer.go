@@ -296,7 +296,7 @@ var (
 
 var sourceExts = map[string]bool{
 	".java": true, ".js": true, ".jsx": true, ".ts": true, ".tsx": true,
-	".go": true, ".py": true, ".kt": true,
+	".go": true, ".py": true, ".kt": true, ".yml": true, ".yaml": true, ".properties": true,
 }
 
 // ParseSource walks dir and extracts exact facts from source contents.
