@@ -69,7 +69,7 @@ type serviceRule struct {
 
 var rules = []serviceRule{
 	{"frontend", "Frontend (React)", "client", "The user action starts here. The React UI collects input and calls the API.", []string{".tsx", ".jsx", "src/components", "src/pages", "app/page", "frontend/"}},
-	{"api", "API / Routes", "gateway", "The request enters the backend through these routes. This layer validates input and decides which service handles it.", []string{"routes/", "controllers/", "handlers/", "/api/", "router", "urls.py", "main.go", "server."}},
+	{"api", "API / Routes", "gateway", "The request enters the backend through these routes. This layer validates input and decides which service handles it.", []string{"routes/", "controllers/", "controller/", "handlers/", "/api/", "router", "urls.py", "main.go", "server."}},
 	{"auth", "Auth", "security", "Before business logic runs, auth checks who the user is and whether they are allowed.", []string{"auth", "jwt", "middleware", "session", "oauth"}},
 	{"service", "Service Layer", "service", "This is the brain. Business rules live here, away from routes and database code.", []string{"services/", "service/", "usecase", "domain/", "core/"}},
 	{"ai", "AI / RAG", "ai", "Here the app talks to an LLM or vector database — embeddings, retrieval and generation happen in this layer.", []string{"llm", "embedding", "qdrant", "openai", "langchain"}},

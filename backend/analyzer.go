@@ -78,6 +78,7 @@ type Journey struct {
 }
 
 type SourceFacts struct {
+	TechSignals []string `json:"techSignals,omitempty"`
 	Routes          []Route          `json:"routes"`
 	RouteGroups     []RouteGroup     `json:"routeGroups"`
 	KafkaProducers  []KafkaEndpoint  `json:"kafkaProducers"`
@@ -360,6 +361,15 @@ func parseFile(facts *SourceFacts, file, content string) {
 			}
 		}
 	}
+	for _, sig := range []string{"mysql", "postgres", "mongodb", "redis", "kafka"} {
+		if strings.Contains(strings.ToLower(content), sig) {
+			found := false
+			for _, x := range facts.TechSignals {
+				if x == sig { found = true }
+			}
+			if !found { facts.TechSignals = append(facts.TechSignals, sig) }
+		}
+	}
 	goIsProducer := strings.Contains(content, "WriteMessages")
 	goIsConsumer := strings.Contains(content, "ReadMessage") || strings.Contains(content, "FetchMessage")
 
@@ -391,8 +401,22 @@ func parseFile(facts *SourceFacts, file, content string) {
 			}
 			if m := javaKafkaSend.FindStringSubmatch(line); m != nil {
 				facts.KafkaProducers = append(facts.KafkaProducers, KafkaEndpoint{Topic: m[1], File: file, Line: ln})
+			} else if m := regexp.MustCompile(`(?i)kafka\w*\.send\s*\(\s*([A-Z][A-Z0-9_]*)`).FindStringSubmatch(line); m != nil {
+				// Constant topic: resolve String NAME = "topic" in same file.
+				if cm := regexp.MustCompile(m[1] + `\s*=\s*"([^"]+)"`).FindStringSubmatch(content); cm != nil {
+					facts.KafkaProducers = append(facts.KafkaProducers, KafkaEndpoint{Topic: cm[1], File: file, Line: ln})
+				}
 			}
-			if m := javaKafkaLis.FindStringSubmatch(window); m != nil && strings.Contains(line, "@KafkaListener") {
+			if strings.Contains(line, "TopicBuilder.name(") {
+				if m := regexp.MustCompile(`TopicBuilder\.name\(\s*"([^"]+)"`).FindStringSubmatch(window); m != nil {
+					facts.KafkaProducers = append(facts.KafkaProducers, KafkaEndpoint{Topic: m[1], File: file, Line: ln})
+				}
+			}
+			lisWindow := window
+			if i+6 < len(lines) {
+				lisWindow = strings.Join(lines[i:i+6], " ")
+			}
+			if m := javaKafkaLis.FindStringSubmatch(lisWindow); m != nil && strings.Contains(line, "@KafkaListener") {
 				// Only the topics = "x" / topics = {"a","b"} part counts —
 				// groupId etc. must not become topics.
 				topicsPart := m[1]

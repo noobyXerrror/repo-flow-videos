@@ -164,6 +164,7 @@ func runAnalysis(ctx context.Context, j *job) (*Flow, error) {
 	flow := buildFlow(repo, files)
 	enrichFlow(&flow, files, facts)
 	applySpaceLogic(&flow, files)
+	applyTechSignals(&flow, facts)
 	flow.Facts = facts
 	if j.llmHeaders != nil && j.llmHeaders.Get("X-LLM-Key") != "" {
 		req := &http.Request{Header: j.llmHeaders}

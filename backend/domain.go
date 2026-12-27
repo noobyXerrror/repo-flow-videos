@@ -36,6 +36,10 @@ func domainModules(files []string) map[string][]string {
 	mods := map[string][]string{}
 	for _, f := range files {
 		parts := strings.Split(f, "/")
+		if len(parts) > 1 && strings.HasSuffix(parts[0], "-service") {
+			name := strings.TrimSuffix(parts[0], "-service")
+			mods[name] = append(mods[name], f)
+		}
 		for i := 0; i+1 < len(parts); i++ {
 			if parts[i] == "internal" || parts[i] == "modules" || parts[i] == "features" || parts[i] == "domains" {
 				name := strings.ToLower(parts[i+1])
@@ -69,6 +73,9 @@ func domainModules(files []string) map[string][]string {
 
 func moduleOfFile(file string) string {
 	parts := strings.Split(file, "/")
+	if len(parts) > 1 && strings.HasSuffix(parts[0], "-service") {
+		return strings.TrimSuffix(parts[0], "-service")
+	}
 	for i := 0; i+1 < len(parts); i++ {
 		if parts[i] == "internal" || parts[i] == "modules" || parts[i] == "features" {
 			return strings.ToLower(parts[i+1])

@@ -265,3 +265,27 @@ func applySpaceLogic(flow *Flow, files []string) {
 		}
 	}
 }
+
+func applyTechSignals(flow *Flow, facts *SourceFacts) {
+	if facts == nil {
+		return
+	}
+	for _, sig := range facts.TechSignals {
+		name := map[string]string{"mysql": "MySQL", "postgres": "PostgreSQL", "mongodb": "MongoDB", "redis": "Redis", "kafka": "Kafka"}[sig]
+		found := false
+		for _, f := range flow.Frameworks {
+			if f == name {
+				found = true
+			}
+		}
+		if !found && name != "" {
+			flow.Frameworks = append(flow.Frameworks, name)
+		}
+		for i, n := range flow.Nodes {
+			if n.ID == "db" && (sig == "mysql" || sig == "postgres" || sig == "mongodb") {
+				flow.Nodes[i].Label = name + " Database"
+				flow.Nodes[i].Tech = []string{name}
+			}
+		}
+	}
+}
