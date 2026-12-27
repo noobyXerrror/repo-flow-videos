@@ -110,7 +110,7 @@ func enrichFlow(flow *Flow, files []string, facts *SourceFacts) {
 		} else if mod == "auth" {
 			prefix = "/auth"
 		}
-		if prefix != "" && !strings.HasPrefix(r.Path, prefix) {
+		if prefix != "" && !strings.HasPrefix(r.Path, prefix) && !strings.HasPrefix(r.Path, "/api/") {
 			facts.Routes[i].Path = joinPath("/api/v1"+prefix, r.Path)
 		}
 	}
