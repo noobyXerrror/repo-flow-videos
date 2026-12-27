@@ -388,21 +388,26 @@ export default function App() {
             <div className="phoneBar"><span style={{ width: `${steps.length ? ((step+1)/steps.length)*100 : 0}%` }} /></div>
           </div>
           <div className="stageViewport">
-          <div className="stage" style={cinematic && activeIdx > 0 ? { transform: `translateX(${-Math.max(0, activeIdx-1) * 190}px) scale(1.04)` } : undefined}>
-            {flow.nodes.map((n, i) => (
-              <div className="nodeWrap" key={n.id}>
-                <div className={"node" + (i === activeIdx ? " active" : "") + (i < activeIdx ? " done" : "")}>
-                  <span>{n.label}</span><small>{n.kind}{n.detected === false ? " · inferred" : ""}</small>
-                  {n.tech?.length > 0 && <small className="techLine">{n.tech.join(" · ")}</small>}
-                  {i === activeIdx && <><span className="packet" /><MiniVisual node={n} /></>}
+          <div className="colStage">
+            {[0,1,2,3,4,5,6].map(col => {
+              const colNodes = flow.nodes.filter(n => (n.col ?? 4) === col);
+              if (!colNodes.length) return null;
+              return (
+                <div className="colGroup" key={col}>
+                  {colNodes.map(n => {
+                    const i = flow.nodes.indexOf(n);
+                    return (
+                      <div className={"node" + (i === activeIdx ? " active" : "") + (i < activeIdx ? " done" : "")} key={n.id}>
+                        <span>{n.label}</span><small>{n.kind}{n.detected === false ? " · inferred" : ""}</small>
+                        {n.tech?.length > 0 && <small className="techLine">{n.tech.join(" · ")}</small>}
+                        {i === activeIdx && <><span className="packet" /><MiniVisual node={n} /></>}
+                      </div>
+                    );
+                  })}
+                  <div className="colArrow">➜</div>
                 </div>
-                {i + 1 < flow.nodes.length && (
-                  <div className={"edge" + (i === activeIdx ? " flowing" : "")}>
-                    <span className="edgeLine" />➜
-                  </div>
-                )}
-              </div>
-            ))}
+              );
+            })}
           </div>
           </div>
           </div>
