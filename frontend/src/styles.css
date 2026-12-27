@@ -109,3 +109,31 @@ main { max-width: 1280px; }
 .colGroup:last-child .colArrow { display:none; }
 .colArrow { position:absolute; right:2px; top:50%; transform:translateY(-50%); color:#22d3ee; font-size:20px; }
 .colStage .node { width:160px; }
+
+/* Space-style additions */
+.repoHead h2 { font-size: clamp(26px,4vw,38px); margin: 4px 0 10px; }
+.repoMeta { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
+.badge { padding:6px 11px; border-radius:999px; background:#101830; border:1px solid #26325a; font-size:13px; color:#c9d2ff; }
+.badge.cached { border-color:#2fbf71; color:#5eeaa0; }
+.badge.link { color:#22d3ee; text-decoration:none; }
+.badge.linkBtn { cursor:pointer; color:#22d3ee; font:inherit; }
+.sectionTitle { margin:22px 0 12px; color:#c9d2ff; font-size:19px; }
+.lectureGrid,.journeyGrid,.scanGrid,.historyGrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:12px; }
+.lectureCard { text-align:left; padding:16px; border-radius:16px; background:#0b0f1c; border:1px solid #1d2745; color:#f2f5ff; cursor:pointer; display:grid; gap:8px; }
+.lectureCard strong { font-size:17px; }
+.lectureCard span { color:#a7b0c9; line-height:1.5; font-size:14px; }
+.lectureCard small { color:#22d3ee; }
+.lectureCard.sel,.journeyCard.sel { border-color:#22d3ee; background:#07202b; box-shadow:0 0 0 1px #22d3ee inset; }
+.journeyCard,.scanCard,.historyCard { padding:16px; border-radius:16px; background:#0b0f1c; border:1px solid #1d2745; display:grid; gap:9px; align-content:start; }
+.journeyTop { display:flex; justify-content:space-between; gap:10px; align-items:center; }
+.hopChain { color:#dbe2f7; line-height:1.65; font-size:14px; }
+.smallBtn { padding:8px 13px; font-size:14px; }
+.smallBtn.danger { color:#ffb4ab; border-color:#7f1d1d; }
+.stepLabel { color:#22d3ee; letter-spacing:2px; font-size:12px; font-weight:700; margin:0; }
+.nodeDetail { color:#9fd8e8 !important; font-size:16px !important; }
+.scanKind { color:#8b94b3; text-transform:uppercase; letter-spacing:1px; font-size:11px; }
+.scanCard p { color:#a7b0c9; line-height:1.55; margin:0; font-size:14px; }
+.scanCard .evidence { white-space:pre-line; word-break:break-all; font-size:12px; }
+.historyCard small { color:#8b94b3; }
+footer p { line-height:1.65; }
+.stageViewport.cinematic .colStage { scroll-behavior:smooth; }
